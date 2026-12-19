@@ -26,7 +26,7 @@ import { SiteFooter } from '../../shared/site-footer';
       </div>
     </header>
     @if (mock) {
-      <p class="mock-note">Mode demo: request <code>/api/…</code> dijawab mock interceptor di browser (bentuk respons sama dengan contoh Flask di repo).</p>
+      <p class="mock-note">Mode demo: request ke <code>/api/...</code> dijawab mock interceptor di browser (bentuk respons sama dengan contoh Flask di repo).</p>
     }
     <main id="isi" class="app-main">
       <router-outlet />

@@ -134,6 +134,8 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 /* Dasbor */
 .app-main { max-width: 1240px; margin: 0 auto; padding: 1.25rem clamp(1rem, 3vw, 2rem); display: grid; gap: 1rem; }
 .app-main > * { min-width: 0; }
+app-overview, app-users { display: grid; gap: 1rem; min-width: 0; }
+app-overview > *, app-users > * { min-width: 0; }
 .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: .75rem; }
 .page-head p { margin: 0; }
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
@@ -154,7 +156,7 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .chart .tick { font-size: 12px; fill: #52606b; }
 .chart .line { fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-linejoin: round; }
 .chart .dot { fill: var(--accent); stroke: #fff; stroke-width: 2; }
-.live { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; font-size: .85rem; color: var(--bad); background: #fdecea; padding: .25rem .65rem; border-radius: 999px; }
+.live { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; font-size: .85rem; color: var(--bad); background: #fdecea; padding: .25rem .75rem; min-height: 38px; border-radius: 999px; }
 .live.off { color: var(--muted); background: #eef2f4; }
 .live-dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; display: inline-block; animation: pulse 1.4s ease-in-out infinite; }
 .mini-head .live-dot { color: var(--bad); }

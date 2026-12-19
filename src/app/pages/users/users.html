@@ -74,7 +74,7 @@
     <form [formGroup]="form" (ngSubmit)="add()" novalidate>
       <div class="field">
         <label for="nama">Nama</label>
-        <input id="nama" formControlName="name" autocomplete="off"
+        <input id="nama" formControlName="name" autocomplete="off" placeholder="mis. Operator Rak C"
           [attr.aria-invalid]="form.controls.name.touched && form.controls.name.invalid" aria-describedby="nama-err" />
         @if (form.controls.name.touched && form.controls.name.invalid) {
           <p class="err" id="nama-err">
