@@ -1,59 +1,86 @@
-# YogikAngularDashboard
+# Gudang Contoh: demo dasbor Angular (fiktif)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+**Live:** https://demo-angular.santrionline.com
 
-## Development server
+Demo kecil dan **fiktif** untuk menunjukkan pekerjaan Angular: landing page, login dengan route guard,
+dasbor dengan grafik real-time, tabel data, dan manajemen pengguna. "Gudang Contoh", nama pengguna,
+dan semua angka adalah data contoh. Tidak ada data yang dikirim ke server.
 
-To start a local development server, run:
+Dibuat oleh Yogik Pratama Aprilian ([masyogik.santrionline.com](https://masyogik.santrionline.com)) dengan bantuan asisten AI.
 
-```bash
-ng serve
-```
+## Isi
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+| Bagian | Detail |
+| --- | --- |
+| Landing page | Hero, fitur, bagian "nyata vs tiruan", CTA ke dasbor. Responsif 390 px sampai desktop. |
+| Login | Reactive Forms + validasi, akun demo tampil di layar, token JWT **palsu** di `localStorage`, `authGuard` / `guestGuard`. |
+| Dasbor | 4 kartu KPI, grafik garis SVG buatan sendiri (tanpa library chart) yang bertambah tiap 1,5 detik, indikator **Live** + tombol Jeda, tabel pengiriman dengan cari / urut / halaman (di ponsel baris jadi kartu). |
+| Pengguna | Daftar, tambah (validasi wajib, panjang, format email, email unik), ganti peran, nonaktifkan/aktifkan. Akun "Pemantau" hanya baca (403 dari API). |
+| API | `ApiService` memanggil `/api/...`; `authInterceptor` menempel `Authorization: Bearer`; `mockApiInterceptor` menjawab dengan fixture berbentuk respons Flask. |
+| CI | GitHub Actions: `npm ci` → lint (angular-eslint) → unit test (Vitest, runner bawaan Angular) → build; plus uji contoh Flask. |
 
-## Code scaffolding
+Teknologi: Angular 22 (standalone components, signals, `@if/@for`, lazy `loadComponent`), RxJS, Angular Router,
+HttpClient dengan functional interceptors, Reactive Forms. CSS biasa, tanpa UI kit. `prefers-reduced-motion` dihormati
+(animasi titik "Live" dan transisi dimatikan).
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Akun demo
 
-```bash
-ng generate component component-name
-```
+| Email | Sandi | Peran |
+| --- | --- | --- |
+| `admin@contoh.test` | `demo123` | Admin (boleh kelola pengguna) |
+| `pemantau@contoh.test` | `demo123` | Pemantau (hanya baca) |
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Menjalankan
 
 ```bash
-ng test
+npm ci
+npm start          # http://localhost:4200
+npm run lint
+npm test -- --watch=false
+npm run build      # keluaran: dist/yogik-angular-dashboard/browser
 ```
 
-## Running end-to-end tests
+## Menyambungkan ke backend Flask sungguhan
 
-For end-to-end (e2e) testing, run:
+Semua request lewat `environment.apiUrl`. Mock hanya aktif bila `useMockApi` bernilai `true`.
+
+```ts
+// src/environments/environment.ts
+export const environment = {
+  apiUrl: 'http://localhost:5000/api', // atau https://api.domain-anda.com/api
+  useMockApi: false,                   // request diteruskan ke Flask, grafik live memakai SSE /api/stream
+};
+```
+
+Contoh backend ada di [`flask_example/app.py`](flask_example/app.py) (tidak di-deploy):
 
 ```bash
-ng e2e
+python -m venv .venv && . .venv/bin/activate
+pip install -r flask_example/requirements.txt
+flask --app flask_example/app.py run --port 5000
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+| Metode | Rute | Keterangan |
+| --- | --- | --- |
+| POST | `/api/login` | `{email, password}` → `{access_token, token_type, user}` |
+| GET | `/api/users` | `{items: User[], total}` (butuh Bearer) |
+| POST | `/api/users` | buat pengguna, 409 bila email ganda, 403 bila bukan admin |
+| PATCH | `/api/users/<id>` | ubah `role` / `active` |
+| GET | `/api/metrics` | `{kpis, series}` |
+| GET | `/api/shipments` | `{items, total}` |
+| GET | `/api/stream` | Server-Sent Events, satu titik `{t, value}` tiap 1,5 detik (`?token=` karena EventSource tidak bisa kirim header) |
 
-## Additional Resources
+Catatan jujur: contoh Flask menerbitkan JWT HS256 dengan pustaka standar Python dan menyimpan data di memori.
+Untuk produksi pakai PyJWT / `flask-jwt-extended`, database, `SECRET_KEY` dari variabel lingkungan, dan CORS yang
+dibatasi ke domain frontend. Frontend hanya membaca klaim (nama, peran, `exp`) dari JWT; verifikasi tanda tangan
+tetap tugas server.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Yang nyata vs tiruan
+
+- **Nyata:** kode Angular, route guard, interceptor, validasi form, grafik, tabel, unit test, CI, contoh Flask yang lolos uji.
+- **Tiruan:** organisasi dan semua data; API dijawab di browser; JWT tidak ditandatangani; aliran "live" disimulasikan RxJS `interval`.
+
+## Deploy
+
+Cloudflare Pages (proyek `yogik-angular-dashboard`), keluaran statis `dist/yogik-angular-dashboard/browser`,
+fallback SPA lewat `public/_redirects` (`/* /index.html 200`).

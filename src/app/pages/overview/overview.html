@@ -1,0 +1,98 @@
+<div class="page-head">
+  <div>
+    <h1>Ringkasan operasional</h1>
+    <p class="muted">Gudang Contoh · data fiktif</p>
+  </div>
+</div>
+
+@if (loadError(); as e) {
+  <p class="alert" role="alert">{{ e }}</p>
+}
+
+<section class="kpis" aria-label="Indikator utama">
+  @for (k of kpis(); track k.key) {
+    <article class="card kpi">
+      <h2 class="kpi-label">{{ k.label }}</h2>
+      <p class="kpi-value">{{ kpiValue(k) }}<small>{{ k.unit === '%' ? '%' : '' }}</small></p>
+      <p class="kpi-delta" [class.good]="isGood(k)" [class.bad]="!isGood(k)">
+        <span aria-hidden="true">{{ k.delta >= 0 ? '▲' : '▼' }}</span>
+        <span class="sr-only">{{ k.delta >= 0 ? 'naik' : 'turun' }}</span>
+        {{ delta(k) }} <span class="muted">vs kemarin</span>
+      </p>
+    </article>
+  } @empty {
+    @for (i of [1, 2, 3, 4]; track i) {
+      <article class="card kpi skeleton" aria-hidden="true"></article>
+    }
+  }
+</section>
+
+<section class="card chart-card" aria-labelledby="judul-grafik">
+  <div class="chart-head">
+    <div>
+      <h2 id="judul-grafik">Pesanan per menit</h2>
+      <p class="muted small">Titik baru tiap 1,5 detik · terakhir {{ lastTime() }} · {{ received() }} titik live sejak halaman dibuka</p>
+    </div>
+    <div class="chart-actions">
+      <span class="live" [class.off]="!running()" role="status" aria-live="polite">
+        <span class="live-dot" aria-hidden="true"></span>{{ running() ? 'Live' : 'Dijeda' }}
+      </span>
+      <button type="button" class="btn btn-sm btn-ghost" (click)="togglePause()" [attr.aria-pressed]="paused()">
+        {{ paused() ? 'Lanjutkan' : 'Jeda' }}
+      </button>
+    </div>
+  </div>
+  <app-line-chart [points]="points()" label="Pesanan per menit" />
+</section>
+
+<section class="card" aria-labelledby="judul-tabel">
+  <div class="table-head">
+    <h2 id="judul-tabel">Pengiriman</h2>
+    <label class="mobile-sort">
+      <span class="sr-only">Urutkan tabel</span>
+      <select (change)="setSort($any($event.target).value)">
+        @for (c of columns; track c.key) {
+          <option [value]="c.key + ':asc'" [selected]="sortKey() === c.key && dir() === 'asc'">Urut: {{ c.label }} ↑</option>
+          <option [value]="c.key + ':desc'" [selected]="sortKey() === c.key && dir() === 'desc'">Urut: {{ c.label }} ↓</option>
+        }
+      </select>
+    </label>
+    <label class="search">
+      <span class="sr-only">Cari pengiriman</span>
+      <input type="search" placeholder="Cari kode, kota, status…" [value]="q()" (input)="search($any($event.target).value)" />
+    </label>
+  </div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        @for (c of columns; track c.key) {
+          <th scope="col" [attr.aria-sort]="ariaSort(c.key)" [class.num]="c.num">
+            <button type="button" class="sort" (click)="sortBy(c.key)">
+              {{ c.label }}
+              <span aria-hidden="true">{{ sortKey() === c.key ? (dir() === 'asc' ? '↑' : '↓') : '↕' }}</span>
+            </button>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of table().rows; track r.code) {
+        <tr>
+          <td data-label="Kode"><b>{{ r.code }}</b></td>
+          <td data-label="Tujuan">{{ r.destination }}</td>
+          <td data-label="Kategori">{{ r.category }}</td>
+          <td data-label="Jumlah" class="num">{{ r.qty }}</td>
+          <td data-label="Status"><span [class]="statusClass(r.status)">{{ r.status }}</span></td>
+          <td data-label="Tanggal">{{ fmtDate(r.date) }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="empty">Tidak ada pengiriman yang cocok.</td></tr>
+      }
+    </tbody>
+  </table>
+  <nav class="pager" aria-label="Halaman tabel">
+    <button type="button" class="btn btn-sm btn-ghost" (click)="go(-1)" [disabled]="table().page <= 1">‹ Sebelumnya</button>
+    <span class="pager-info" aria-live="polite">Hal {{ table().page }} dari {{ table().pages }} · {{ table().total }} baris</span>
+    <button type="button" class="btn btn-sm btn-ghost" (click)="go(1)" [disabled]="table().page >= table().pages">Berikutnya ›</button>
+  </nav>
+</section>

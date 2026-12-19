@@ -1,0 +1,90 @@
+<a class="skip" href="#isi">Lewati ke isi</a>
+<header class="topbar">
+  <a class="brand" routerLink="/" aria-label="Gudang Contoh, beranda">
+    <span class="logo" aria-hidden="true">GC</span>
+    <span>Gudang Contoh</span>
+  </a>
+  <span class="badge">Demo fiktif</span>
+  <nav class="topnav" aria-label="Utama">
+    <a href="#fitur">Fitur</a>
+    <a href="#jujur">Nyata vs tiruan</a>
+    <a class="btn btn-sm" [routerLink]="auth.isLoggedIn() ? '/dashboard' : '/login'">
+      {{ auth.isLoggedIn() ? 'Buka dasbor' : 'Masuk' }}
+    </a>
+  </nav>
+</header>
+
+<main id="isi">
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Dasbor operasional · Angular 22</p>
+      <h1>Pantau gudang secara real‑time, dari laptop maupun ponsel.</h1>
+      <p class="lead">
+        Contoh dasbor untuk lembaga fiktif <strong>Gudang Contoh</strong>: KPI, grafik yang bergerak langsung,
+        tabel pengiriman, dan manajemen pengguna. Dibuat sebagai bukti kerja Angular yang bisa dicoba siapa saja.
+      </p>
+      <div class="cta-row">
+        <a class="btn" [routerLink]="auth.isLoggedIn() ? '/dashboard' : '/login'">Coba dasbor demo</a>
+        <a class="btn btn-ghost" href="https://github.com/Santrionlinecom/yogik-angular-dashboard" rel="noopener">Lihat kode di GitHub</a>
+      </div>
+      <p class="hint">Akun demo ditampilkan di halaman masuk. Data hanya tersimpan di browser Anda.</p>
+    </div>
+    <div class="hero-card" aria-hidden="true">
+      <div class="mini-head"><span class="live-dot"></span> Live · pesanan/menit</div>
+      <svg viewBox="0 0 300 120" class="mini-chart">
+        <path class="mini-area" d="M0,90 L30,70 L60,78 L90,52 L120,60 L150,38 L180,48 L210,30 L240,42 L270,22 L300,28 L300,120 L0,120 Z" />
+        <path class="mini-line" d="M0,90 L30,70 L60,78 L90,52 L120,60 L150,38 L180,48 L210,30 L240,42 L270,22 L300,28" />
+      </svg>
+      <div class="mini-kpis">
+        <div><b>64</b><span>per menit</span></div>
+        <div><b>96,4%</b><span>tepat waktu</span></div>
+        <div><b>12</b><span>tertunda</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fitur" class="section">
+    <h2>Yang bisa dicoba</h2>
+    <ul class="features">
+      @for (f of features; track f.title) {
+        <li class="card">
+          <h3>{{ f.title }}</h3>
+          <p>{{ f.body }}</p>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section id="jujur" class="section">
+    <h2>Apa yang nyata, apa yang tiruan</h2>
+    <div class="two-col">
+      <div class="card">
+        <h3>Nyata</h3>
+        <ul class="ticks">
+          <li>Kode Angular 22: standalone components, signals, Router, HttpClient + interceptor</li>
+          <li>Reactive Forms dengan validasi, route guard, lazy loading per halaman</li>
+          <li>Grafik SVG buatan sendiri, tabel cari/urut/halaman</li>
+          <li>Unit test dan GitHub Actions (lint, test, build)</li>
+          <li>Contoh backend Flask di repo (<code>flask_example/app.py</code>)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Tiruan</h3>
+        <ul class="ticks ticks-x">
+          <li>Gudang Contoh, nama pengguna, dan semua angka: fiktif</li>
+          <li>API dijawab mock interceptor di browser, bukan server</li>
+          <li>Token JWT tidak ditandatangani; jangan dipakai untuk produksi</li>
+          <li>Aliran "live" disimulasikan RxJS, bukan WebSocket sungguhan</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section cta-band">
+    <h2>Lihat langsung</h2>
+    <p>Masuk dengan akun demo, lalu buka menu Pengguna untuk mencoba formulir dan peran.</p>
+    <a class="btn" [routerLink]="auth.isLoggedIn() ? '/dashboard' : '/login'">Masuk ke dasbor</a>
+  </section>
+</main>
+
+<app-site-footer />
