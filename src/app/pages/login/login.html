@@ -15,7 +15,8 @@
       @for (a of accounts; track a.email) {
         <li>
           <button type="button" class="account" (click)="useAccount(a.email, a.password)">
-            <span><b>{{ a.email }}</b> · sandi <code>{{ a.password }}</code></span>
+            <b>{{ a.email }}</b>
+            <span>Sandi: <code>{{ a.password }}</code></span>
             <small>{{ a.note }}</small>
           </button>
         </li>
@@ -50,7 +51,7 @@
         {{ busy() ? 'Memeriksa…' : 'Masuk' }}
       </button>
     </form>
-    <p class="muted small">Token disimpan di localStorage browser ini saja dan berlaku 8 jam.</p>
+    <p class="muted small note-after">Token disimpan di localStorage browser ini saja dan berlaku 8 jam.</p>
   </section>
 </main>
 
