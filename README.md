@@ -17,7 +17,7 @@ Dibuat oleh Yogik Pratama Aprilian ([masyogik.santrionline.com](https://masyogik
 | Dasbor | 4 kartu KPI, grafik garis SVG buatan sendiri (tanpa library chart) yang bertambah tiap 1,5 detik, indikator **Live** + tombol Jeda, tabel pengiriman dengan cari / urut / halaman (di ponsel baris jadi kartu). |
 | Pengguna | Daftar, tambah (validasi wajib, panjang, format email, email unik), ganti peran, nonaktifkan/aktifkan. Akun "Pemantau" hanya baca (403 dari API). |
 | API | `ApiService` memanggil `/api/...`; `authInterceptor` menempel `Authorization: Bearer`; `mockApiInterceptor` menjawab dengan fixture berbentuk respons Flask. |
-| CI | GitHub Actions: `npm ci` → lint (angular-eslint) → unit test (Vitest, runner bawaan Angular) → build; plus uji contoh Flask. |
+| CI | CI GitHub Actions disiapkan (`.github/workflows/ci.yml`: `npm ci` → lint angular-eslint → unit test Vitest → build, plus uji contoh Flask); sementara dijalankan lokal dengan perintah yang sama (lihat "Menjalankan"). |
 
 Teknologi: Angular 22 (standalone components, signals, `@if/@for`, lazy `loadComponent`), RxJS, Angular Router,
 HttpClient dengan functional interceptors, Reactive Forms. CSS biasa, tanpa UI kit. `prefers-reduced-motion` dihormati
@@ -38,7 +38,14 @@ npm start          # http://localhost:4200
 npm run lint
 npm test -- --watch=false
 npm run build      # keluaran: dist/yogik-angular-dashboard/browser
+
+# uji contoh Flask
+pip install -r flask_example/requirements.txt pytest
+cd flask_example && python -m pytest -q
 ```
+
+Hasil lokal terakhir (19 Des 2026): lint lolos, 16 unit test lolos (6 berkas), build produksi
+~296 kB awal (~81 kB terkompresi), uji Flask lolos.
 
 ## Menyambungkan ke backend Flask sungguhan
 
@@ -77,7 +84,7 @@ tetap tugas server.
 
 ## Yang nyata vs tiruan
 
-- **Nyata:** kode Angular, route guard, interceptor, validasi form, grafik, tabel, unit test, CI, contoh Flask yang lolos uji.
+- **Nyata:** kode Angular, route guard, interceptor, validasi form, grafik, tabel, unit test, workflow CI (sementara dijalankan lokal), contoh Flask yang lolos uji.
 - **Tiruan:** organisasi dan semua data; API dijawab di browser; JWT tidak ditandatangani; aliran "live" disimulasikan RxJS `interval`.
 
 ## Deploy

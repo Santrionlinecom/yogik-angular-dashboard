@@ -22,6 +22,6 @@ export class Landing {
     { title: 'Manajemen pengguna', body: 'Tambah pengguna, ganti peran, nonaktifkan. Formulir Reactive Forms dengan validasi dan pesan yang jelas.' },
     { title: 'Tabel data', body: 'Cari, urutkan per kolom, dan pindah halaman. Di ponsel baris berubah jadi kartu, tanpa geser ke samping.' },
     { title: 'API berbentuk Flask', body: 'Service memanggil /api/login, /api/users, /api/metrics. Ganti satu baris environment untuk memakai backend sungguhan.' },
-    { title: 'GitHub Actions', body: 'Setiap push menjalankan lint, unit test, dan build produksi. Riwayatnya terbuka di repo publik.' },
+    { title: 'Lint, test, build', body: 'Workflow GitHub Actions disiapkan untuk lint, unit test, dan build produksi; sementara dijalankan lokal dengan perintah yang sama.' },
   ];
 }
