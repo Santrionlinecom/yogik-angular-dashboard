@@ -4,11 +4,13 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { DEMO_ACCOUNTS } from '../../core/mock-db';
-import { SiteFooter } from '../../shared/site-footer';
+import { Icon } from '../../shared/icon';
+import { Logo } from '../../shared/logo';
+import { Photo } from '../../shared/photo';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, SiteFooter],
+  imports: [ReactiveFormsModule, RouterLink, Logo, Icon, Photo],
   templateUrl: './login.html',
 })
 export class Login {

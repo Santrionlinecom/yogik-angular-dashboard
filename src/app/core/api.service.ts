@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { ListResponse, MetricsResponse, Role, Shipment, User } from './models';
+import { ListResponse, MetricsResponse, Role, Shipment, StockItem, User } from './models';
 
 /** Satu-satunya tempat yang tahu alamat endpoint REST. */
 @Injectable({ providedIn: 'root' })
@@ -16,6 +16,10 @@ export class ApiService {
 
   shipments(): Observable<ListResponse<Shipment>> {
     return this.http.get<ListResponse<Shipment>>(`${this.base}/shipments`);
+  }
+
+  stock(): Observable<ListResponse<StockItem>> {
+    return this.http.get<ListResponse<StockItem>>(`${this.base}/stock`);
   }
 
   users(): Observable<ListResponse<User>> {

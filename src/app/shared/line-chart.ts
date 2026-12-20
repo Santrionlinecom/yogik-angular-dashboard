@@ -6,7 +6,8 @@ const timeFmt = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-d
 
 /**
  * Grafik garis SVG buatan sendiri (tanpa library chart).
- * Lebar viewBox mengikuti lebar elemen (ResizeObserver) agar teks sumbu tidak ikut terskala.
+ * Ukuran viewBox mengikuti ukuran elemen (ResizeObserver) agar teks sumbu tidak ikut terskala.
+ * Tinggi minimal 220 px; di kartu yang diregangkan grid, grafik mengisi sisa tinggi kartu.
  */
 @Component({
   selector: 'app-line-chart',
@@ -14,8 +15,9 @@ const timeFmt = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-d
   template: `
     <svg
       class="chart"
-      [attr.viewBox]="'0 0 ' + width() + ' ' + height"
-      [attr.height]="height"
+      [attr.viewBox]="'0 0 ' + width() + ' ' + height()"
+      [attr.width]="width()"
+      [attr.height]="height()"
       role="img"
       [attr.aria-label]="label() + ': nilai terakhir ' + (lastValue() ?? '-')"
     >
@@ -29,8 +31,8 @@ const timeFmt = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-d
         <circle class="dot" [attr.cx]="last.x" [attr.cy]="last.y" r="4.5" />
       }
       @if (range(); as r) {
-        <text class="tick" [attr.x]="pad.left" [attr.y]="height - 6">{{ r.from }}</text>
-        <text class="tick" text-anchor="end" [attr.x]="width() - pad.right" [attr.y]="height - 6">{{ r.to }}</text>
+        <text class="tick" [attr.x]="pad.left" [attr.y]="height() - 6">{{ r.from }}</text>
+        <text class="tick" text-anchor="end" [attr.x]="width() - pad.right" [attr.y]="height() - 6">{{ r.to }}</text>
       }
     </svg>
   `,
@@ -39,9 +41,9 @@ export class LineChart {
   readonly points = input.required<readonly Point[]>();
   readonly label = input('Grafik');
   protected readonly pad = CHART_PAD;
-  protected readonly height = 220;
+  protected readonly height = signal(220);
   protected readonly width = signal(640);
-  protected readonly geo = computed(() => buildChart(this.points(), this.width(), this.height));
+  protected readonly geo = computed(() => buildChart(this.points(), this.width(), this.height()));
   protected readonly lastValue = computed(() => this.points().at(-1)?.value ?? null);
   protected readonly range = computed(() => {
     const ps = this.points();
@@ -51,7 +53,10 @@ export class LineChart {
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     afterNextRender(() => {
-      const measure = () => this.width.set(Math.max(240, Math.round(host.clientWidth)));
+      const measure = () => {
+        this.width.set(Math.max(240, Math.round(host.clientWidth)));
+        this.height.set(Math.max(220, Math.round(host.clientHeight)));
+      };
       measure();
       if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measure).observe(host);
     });

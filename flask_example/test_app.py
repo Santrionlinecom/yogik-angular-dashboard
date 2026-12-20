@@ -13,6 +13,8 @@ def test_flow():
     h = {"Authorization": "Bearer " + token}
     assert c.get("/api/users", headers=h).get_json()["total"] >= 3
     assert len(c.get("/api/metrics", headers=h).get_json()["series"]) == 30
+    assert c.get("/api/stock").status_code == 401
+    assert c.get("/api/stock", headers=h).get_json()["items"][0]["sku"] == "KMS-0412"
     new = c.post("/api/users", headers=h, json={"name": "Petugas Baru", "email": "baru@contoh.test", "role": "operator"})
     assert new.status_code == 201
     assert c.post("/api/users", headers=h, json={"name": "Petugas Baru", "email": "baru@contoh.test"}).status_code == 409

@@ -1,4 +1,4 @@
-import { Kpi, Point, Shipment, ShipmentStatus, User } from './models';
+import { Kpi, Point, Shipment, ShipmentStatus, StockItem, User } from './models';
 
 /** Akun demo yang ditampilkan di layar login. Semua fiktif. */
 export const DEMO_ACCOUNTS = [
@@ -89,12 +89,39 @@ export function buildSeries(n = 30, stepMs = 2000, now = Date.now()): Point[] {
   return out;
 }
 
+/** Deret 14 hari yang berakhir di `end`, berbiji agar selalu sama. */
+export function buildSpark(end: number, spread: number, seed: number, n = 14): number[] {
+  const rnd = mulberry32(seed);
+  const out = [end];
+  for (let i = 1; i < n; i++) out.unshift(Math.max(0, Math.round((out[0] + (rnd() - 0.5) * spread) * 10) / 10));
+  return out;
+}
+
 export function buildKpis(shipments: Shipment[], last: number): Kpi[] {
   const count = (s: ShipmentStatus) => shipments.filter((x) => x.status === s).length;
+  const inProcess = count('Diproses');
+  const delayed = count('Tertunda');
   return [
-    { key: 'per_minute', label: 'Pesanan / menit', value: last, unit: '', delta: 4.2 },
-    { key: 'in_process', label: 'Sedang diproses', value: count('Diproses'), unit: 'kiriman', delta: -2.1 },
-    { key: 'delayed', label: 'Tertunda', value: count('Tertunda'), unit: 'kiriman', delta: 1.3 },
-    { key: 'on_time', label: 'Tepat waktu', value: 96.4, unit: '%', delta: 0.8 },
+    { key: 'per_minute', label: 'Laju pesanan', value: last, unit: '/menit', delta: 4.2, spark: buildSpark(last, 12, 11) },
+    { key: 'in_process', label: 'Sedang diproses', value: inProcess, unit: 'kiriman', delta: -2.1, spark: buildSpark(inProcess, 4, 12) },
+    { key: 'delayed', label: 'Tertunda', value: delayed, unit: 'kiriman', delta: 1.3, spark: buildSpark(delayed, 3, 13) },
+    { key: 'on_time', label: 'Tepat waktu', value: 96.4, unit: '%', delta: 0.8, spark: buildSpark(96.4, 1.6, 14) },
   ];
+}
+
+/** Daftar SKU fiktif; sebagian sengaja di bawah stok minimum. */
+export function buildStock(): StockItem[] {
+  return [
+    { sku: 'KMS-0412', name: 'Kardus 40×30×30 cm', location: 'Rak A-03-2', onHand: 38, min: 120, unit: 'lembar' },
+    { sku: 'ATK-1180', name: 'Label termal 100×150', location: 'Rak C-01-4', onHand: 6, min: 20, unit: 'rol' },
+    { sku: 'SCD-2207', name: 'Bantalan rem motor', location: 'Rak D-07-1', onHand: 14, min: 25, unit: 'set' },
+    { sku: 'BRS-0033', name: 'Cairan pembersih lantai 5 L', location: 'Rak F-02-3', onHand: 9, min: 12, unit: 'jeriken' },
+    { sku: 'ELK-3051', name: 'Baterai AA isi 4', location: 'Rak B-05-2', onHand: 64, min: 60, unit: 'pak' },
+    { sku: 'KMS-0415', name: 'Lakban cokelat 48 mm', location: 'Rak A-03-4', onHand: 210, min: 100, unit: 'rol' },
+  ];
+}
+
+/** SKU yang perlu dipesan ulang: stok <= 110% stok minimum, paling kritis di atas. */
+export function lowStock(items: readonly StockItem[]): StockItem[] {
+  return items.filter((s) => s.onHand <= s.min * 1.1).sort((a, b) => a.onHand / a.min - b.onHand / b.min);
 }

@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpEvent, HttpInterceptorFn, HttpRequest, HttpRespo
 import { Observable, delay, dematerialize, materialize, of, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { decodeJwt, signFakeJwt } from './fake-jwt';
-import { DEMO_ACCOUNTS, UserStore, buildKpis, buildSeries, buildShipments } from './mock-db';
+import { DEMO_ACCOUNTS, UserStore, buildKpis, buildSeries, buildShipments, buildStock } from './mock-db';
 import { LoginResponse, Role, User } from './models';
 
 /**
@@ -13,7 +13,7 @@ import { LoginResponse, Role, User } from './models';
  * Rute yang ditiru (sama dengan flask_example/app.py):
  *   POST  /api/login
  *   GET   /api/users          POST /api/users      PATCH /api/users/<id>
- *   GET   /api/metrics        GET  /api/shipments
+ *   GET   /api/metrics        GET  /api/shipments      GET /api/stock
  */
 const store = new UserStore();
 const shipments = buildShipments();
@@ -70,6 +70,10 @@ export function handleMockRequest(req: HttpRequest<unknown>): Observable<HttpEve
   }
   if (method === 'GET' && path === '/shipments') {
     return ok({ items: shipments, total: shipments.length });
+  }
+  if (method === 'GET' && path === '/stock') {
+    const items = buildStock();
+    return ok({ items, total: items.length });
   }
   if (method === 'GET' && path === '/users') {
     const items = store.all();

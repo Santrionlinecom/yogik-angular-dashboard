@@ -21,6 +21,18 @@ export interface Kpi {
   value: number;
   unit: string;
   delta: number;
+  /** 14 nilai harian terakhir (lama -> baru) untuk sparkline. */
+  spark?: number[];
+}
+
+/** SKU yang stoknya mendekati atau di bawah stok minimum. */
+export interface StockItem {
+  sku: string;
+  name: string;
+  location: string;
+  onHand: number;
+  min: number;
+  unit: string;
 }
 
 export interface Point {

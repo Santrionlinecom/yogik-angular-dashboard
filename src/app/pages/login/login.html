@@ -1,58 +1,70 @@
-<header class="topbar">
-  <a class="brand" routerLink="/" aria-label="Gudang Contoh, beranda">
-    <span class="logo" aria-hidden="true">GC</span>
-    <span>Gudang Contoh</span>
-  </a>
-  <span class="badge">Demo fiktif</span>
-</header>
+<div class="auth">
+  <div class="auth-main">
+    <header class="auth-top">
+      <a class="brand" routerLink="/" aria-label="Gudang Contoh, halaman produk"><app-logo /></a>
+      <span class="demo-tag">Demo fiktif</span>
+    </header>
 
-<main class="auth-page">
-  <section class="card auth-card" aria-labelledby="judul-masuk">
-    <h1 id="judul-masuk">Masuk ke dasbor</h1>
-    <p class="muted">Gunakan salah satu akun demo di bawah. Ketuk untuk mengisi otomatis.</p>
+    <main class="auth-form" id="isi">
+      <h1 id="judul-masuk">Masuk ke dasbor</h1>
+      <p class="muted">Pilih akun demo untuk mengisi formulir, lalu tekan Masuk. Tidak perlu daftar.</p>
 
-    <ul class="demo-accounts">
-      @for (a of accounts; track a.email) {
-        <li>
-          <button type="button" class="account" (click)="useAccount(a.email, a.password)">
-            <b>{{ a.email }}</b>
-            <span>Sandi: <code>{{ a.password }}</code></span>
-            <small>{{ a.note }}</small>
-          </button>
-        </li>
-      }
-    </ul>
-
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <div class="field">
-        <label for="email">Email</label>
-        <input id="email" type="email" formControlName="email" autocomplete="username"
-          [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
-          aria-describedby="email-err" />
-        @if (form.controls.email.touched && form.controls.email.invalid) {
-          <p class="err" id="email-err">
-            {{ form.controls.email.hasError('required') ? 'Email wajib diisi.' : 'Format email belum benar.' }}
-          </p>
+      <ul class="demo-accounts" aria-label="Akun demo">
+        @for (a of accounts; track a.email) {
+          <li>
+            <button type="button" class="account" (click)="useAccount(a.email, a.password)">
+              <b>{{ a.email }}</b>
+              <small>{{ a.note }} · sandi <code>{{ a.password }}</code></small>
+              <span class="use" aria-hidden="true">Pakai</span>
+            </button>
+          </li>
         }
-      </div>
-      <div class="field">
-        <label for="password">Kata sandi</label>
-        <input id="password" type="password" formControlName="password" autocomplete="current-password"
-          [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
-          aria-describedby="password-err" />
-        @if (form.controls.password.touched && form.controls.password.invalid) {
-          <p class="err" id="password-err">Kata sandi minimal 6 karakter.</p>
-        }
-      </div>
-      @if (error(); as msg) {
-        <p class="alert" role="alert">{{ msg }}</p>
-      }
-      <button class="btn btn-block" type="submit" [disabled]="busy()">
-        {{ busy() ? 'Memeriksa…' : 'Masuk' }}
-      </button>
-    </form>
-    <p class="muted small note-after">Token disimpan di localStorage browser ini saja dan berlaku 8 jam.</p>
-  </section>
-</main>
+      </ul>
 
-<app-site-footer />
+      <p class="divider">atau ketik sendiri</p>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate aria-labelledby="judul-masuk">
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" formControlName="email" autocomplete="username"
+            [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+            aria-describedby="email-err" />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <p class="err" id="email-err">
+              {{ form.controls.email.hasError('required') ? 'Email wajib diisi.' : 'Format email belum benar.' }}
+            </p>
+          }
+        </div>
+        <div class="field">
+          <label for="password">Kata sandi</label>
+          <input id="password" type="password" formControlName="password" autocomplete="current-password"
+            [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
+            aria-describedby="password-err" />
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <p class="err" id="password-err">Kata sandi minimal 6 karakter.</p>
+          }
+        </div>
+        @if (error(); as msg) {
+          <div class="alert field" role="alert"><app-icon name="alert" [size]="18" /><p>{{ msg }}</p></div>
+        }
+        <button class="btn btn-block" type="submit" [disabled]="busy()">
+          {{ busy() ? 'Memeriksa…' : 'Masuk' }}
+        </button>
+      </form>
+      <p class="muted small note-after">Token disimpan di localStorage browser ini saja dan berlaku 8 jam.</p>
+    </main>
+
+    <footer class="auth-foot">
+      <p>Demo fiktif oleh <a href="https://masyogik.santrionline.com" rel="noopener">Yogik Pratama Aprilian</a></p>
+      <p><a href="https://github.com/Santrionlinecom/yogik-angular-dashboard" rel="noopener">Kode sumber</a></p>
+    </footer>
+  </div>
+
+  <figure class="auth-aside">
+    <app-photo name="pindai-barcode" alt="Petugas gudang memindai label barcode pada kardus dengan pemindai genggam" sizes="50vw" />
+    <figcaption>
+      <p>Setiap pindaian di rak tercatat, jadi stok di layar sama dengan stok di gudang.</p>
+      <small>Foto ilustrasi dibuat dengan AI. Gudang Contoh adalah perusahaan fiktif.</small>
+    </figcaption>
+  </figure>
+</div>

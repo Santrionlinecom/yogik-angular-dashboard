@@ -172,7 +172,7 @@ def metrics():
         series.append({"t": now - i * 2000, "value": v})
     count = lambda s: sum(1 for x in SHIPMENTS if x["status"] == s)  # noqa: E731
     kpis = [
-        {"key": "per_minute", "label": "Pesanan / menit", "value": v, "unit": "", "delta": 4.2},
+        {"key": "per_minute", "label": "Laju pesanan", "value": v, "unit": "/menit", "delta": 4.2},
         {"key": "in_process", "label": "Sedang diproses", "value": count("Diproses"), "unit": "kiriman", "delta": -2.1},
         {"key": "delayed", "label": "Tertunda", "value": count("Tertunda"), "unit": "kiriman", "delta": 1.3},
         {"key": "on_time", "label": "Tepat waktu", "value": 96.4, "unit": "%", "delta": 0.8},
@@ -184,6 +184,22 @@ def metrics():
 @jwt_required()
 def shipments():
     return jsonify({"items": SHIPMENTS, "total": len(SHIPMENTS)})
+
+
+STOCK = [
+    {"sku": "KMS-0412", "name": "Kardus 40x30x30 cm", "location": "Rak A-03-2", "onHand": 38, "min": 120, "unit": "lembar"},
+    {"sku": "ATK-1180", "name": "Label termal 100x150", "location": "Rak C-01-4", "onHand": 6, "min": 20, "unit": "rol"},
+    {"sku": "SCD-2207", "name": "Bantalan rem motor", "location": "Rak D-07-1", "onHand": 14, "min": 25, "unit": "set"},
+    {"sku": "BRS-0033", "name": "Cairan pembersih lantai 5 L", "location": "Rak F-02-3", "onHand": 9, "min": 12, "unit": "jeriken"},
+    {"sku": "ELK-3051", "name": "Baterai AA isi 4", "location": "Rak B-05-2", "onHand": 64, "min": 60, "unit": "pak"},
+    {"sku": "KMS-0415", "name": "Lakban cokelat 48 mm", "location": "Rak A-03-4", "onHand": 210, "min": 100, "unit": "rol"},
+]
+
+
+@app.get("/api/stock")
+@jwt_required()
+def stock():
+    return jsonify({"items": STOCK, "total": len(STOCK)})
 
 
 @app.get("/api/stream")
