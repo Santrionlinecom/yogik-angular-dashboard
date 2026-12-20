@@ -1,0 +1,129 @@
+<a class="skip" href="#isi">Lewati ke isi</a>
+<div class="app">
+  @if (navOpen()) {
+    <button type="button" class="scrim" aria-label="Tutup menu" (click)="closeNav()"></button>
+  }
+  <aside class="sidebar" id="sidebar" [class.open]="navOpen()" aria-label="Navigasi aplikasi">
+    <div class="sidebar-head">
+      <a class="brand" routerLink="/" aria-label="Gudang Contoh, halaman produk"><app-logo /></a>
+      <button type="button" class="icon-btn side-close" aria-label="Tutup menu" (click)="closeNav()">
+        <app-icon name="close" />
+      </button>
+    </div>
+    <p class="side-label"><span class="demo-tag">Demo fiktif</span></p>
+
+    <form class="side-search" role="search" (submit)="search($event, sideq)">
+      <label for="cari-samping" class="sr-only">Cari pengiriman</label>
+      <app-icon name="search" [size]="16" />
+      <input id="cari-samping" #sideq type="search" placeholder="Cari kode, kota, status" />
+    </form>
+
+    <nav class="side-group" aria-label="Dasbor">
+      <p class="side-label">Operasional</p>
+      <a class="side-link" routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
+        <app-icon name="chart" /> Ringkasan
+      </a>
+      <a class="side-link" routerLink="/dashboard/pengguna" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <app-icon name="users" /> Pengguna
+      </a>
+    </nav>
+    <div class="side-group">
+      <p class="side-label">Tentang demo</p>
+      <a class="side-link" routerLink="/"><app-icon name="home" /> Halaman produk</a>
+      <a class="side-link" href="https://github.com/Santrionlinecom/yogik-angular-dashboard" rel="noopener"><app-icon name="code" /> Kode sumber</a>
+    </div>
+    @if (mock) {
+      <div class="side-note">
+        <p><b>Mode demo</b></p>
+        <p>Request <code>/api/...</code> dijawab mock interceptor di browser, dengan bentuk respons yang sama seperti contoh Flask di repo.</p>
+      </div>
+    }
+  </aside>
+
+  <div class="app-col">
+    <header class="app-top">
+      <button type="button" class="icon-btn menu-btn" aria-label="Buka menu" aria-controls="sidebar" [attr.aria-expanded]="navOpen()" (click)="openNav()">
+        <app-icon name="menu" />
+      </button>
+      <nav aria-label="Breadcrumb">
+        <ol class="crumbs">
+          <li><a routerLink="/dashboard">Gudang Contoh</a></li>
+          <li><span aria-current="page">{{ crumb() }}</span></li>
+        </ol>
+      </nav>
+
+      <form class="top-search" role="search" (submit)="search($event, topq)">
+        <label for="cari-atas" class="sr-only">Cari pengiriman</label>
+        <app-icon name="search" [size]="16" />
+        <input id="cari-atas" #topq type="search" placeholder="Cari kode kiriman, kota, status" />
+      </form>
+
+      <div class="top-actions">
+        <div class="popover-host">
+          <button type="button" class="icon-btn" aria-controls="pop-notif" [attr.aria-expanded]="open() === 'notif'"
+            [attr.aria-label]="'Peringatan stok, ' + alerts().length + ' SKU di bawah minimum'" (click)="toggle('notif')">
+            <app-icon name="bell" />
+            @if (alerts().length) {
+              <span class="count" aria-hidden="true">{{ alerts().length }}</span>
+            }
+          </button>
+          @if (open() === 'notif') {
+            <div class="popover" id="pop-notif">
+              <h2>Stok mendekati minimum</h2>
+              @if (alertsError()) {
+                <p class="state">Peringatan stok gagal dimuat.</p>
+              } @else {
+                <ul>
+                  @for (s of alerts(); track s.sku) {
+                    <li>
+                      <a routerLink="/dashboard" fragment="stok">
+                        <app-icon class="pop-ico" name="alert" [size]="18" />
+                        <span>
+                          {{ s.name }}
+                          <span class="pop-meta">{{ s.sku }} · {{ s.location }} · sisa {{ s.onHand }} dari min. {{ s.min }} ({{ ratio(s) }}%)</span>
+                        </span>
+                      </a>
+                    </li>
+                  } @empty {
+                    <li><p class="state">Semua SKU di atas stok minimum.</p></li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="popover-host">
+          <button type="button" class="avatar-btn" aria-controls="pop-akun" [attr.aria-expanded]="open() === 'akun'" (click)="toggle('akun')">
+            <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+            <span class="avatar-name">{{ auth.claims()?.name }}<small>{{ roleLabel() }}</small></span>
+            <span class="sr-only">Menu akun</span>
+          </button>
+          @if (open() === 'akun') {
+            <div class="popover" id="pop-akun">
+              <div class="who-block">
+                <b>{{ auth.claims()?.name }}</b>
+                <span class="muted">{{ auth.claims()?.email }}</span><br />
+                <span class="muted">Peran: {{ roleLabel() }}</span>
+              </div>
+              <ul>
+                <li><button type="button" (click)="auth.logout()"><app-icon name="logout" [size]="18" /> Keluar</button></li>
+              </ul>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main id="isi" class="app-main" tabindex="-1">
+      <router-outlet />
+    </main>
+    <footer class="app-foot">
+      <p>Gudang Contoh adalah perusahaan fiktif. Semua nama, SKU, dan angka di dasbor ini data contoh.</p>
+      <p>
+        Dibuat oleh <a href="https://masyogik.santrionline.com" rel="noopener">Yogik Pratama Aprilian</a> ·
+        <a href="https://github.com/Santrionlinecom/yogik-angular-dashboard" rel="noopener">Kode sumber</a>
+      </p>
+    </footer>
+  </div>
+</div>

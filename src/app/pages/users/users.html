@@ -4,26 +4,40 @@
     <p class="muted">{{ users().length }} pengguna · {{ activeCount() }} aktif · tersimpan di browser ini</p>
   </div>
   @if (auth.isAdmin()) {
-    <button type="button" class="btn btn-sm btn-ghost" (click)="reset()">Reset data demo</button>
+    <button type="button" class="btn btn-sm btn-secondary" (click)="reset()">Reset data demo</button>
   }
 </div>
 
 <div aria-live="polite">
   @if (message(); as m) {
-    <p [class]="m.kind === 'ok' ? 'notice' : 'alert'">{{ m.text }}</p>
+    <div [class]="m.kind === 'ok' ? 'notice' : 'alert'">
+      <app-icon [name]="m.kind === 'ok' ? 'check' : 'alert'" [size]="18" />
+      <p>{{ m.text }}</p>
+    </div>
   }
 </div>
 
 @if (!auth.isAdmin()) {
-  <p class="notice">Anda masuk sebagai <b>Pemantau</b>: hanya bisa melihat. Masuk sebagai admin untuk mengubah data.</p>
+  <div class="notice">
+    <app-icon name="shield" [size]="18" />
+    <p>Anda masuk sebagai <b>Pemantau</b>: hanya bisa melihat. Masuk sebagai admin untuk mengubah data.</p>
+  </div>
 }
 
 <div class="users-grid">
   <section class="card" aria-labelledby="judul-daftar">
-    <h2 id="judul-daftar">Daftar pengguna</h2>
+    <div class="card-head">
+      <h2 id="judul-daftar">Daftar pengguna</h2>
+    </div>
     @if (loading()) {
-      <p class="muted">Memuat…</p>
+      <div aria-hidden="true">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <span class="skel skel-stock"></span>
+        }
+      </div>
+      <span class="sr-only" role="status">Memuat pengguna…</span>
     } @else {
+      <div class="table-wrap">
       <table class="data-table">
         <thead>
           <tr>
@@ -37,8 +51,13 @@
           @for (u of users(); track u.id) {
             <tr [class.inactive]="!u.active">
               <td data-label="Nama">
-                <b>{{ u.name }}</b>@if (isSelf(u)) { <small class="muted"> (Anda)</small> }
-                <br /><small class="muted">{{ u.email }}</small>
+                <span class="person">
+                  <span class="avatar" aria-hidden="true">{{ initials(u.name) }}</span>
+                  <span>
+                    <b>{{ u.name }}</b>@if (isSelf(u)) { <small class="muted"> (Anda)</small> }
+                    <br /><small class="muted">{{ u.email }}</small>
+                  </span>
+                </span>
               </td>
               <td data-label="Peran">
                 @if (auth.isAdmin() && !isSelf(u)) {
@@ -53,11 +72,11 @@
                 }
               </td>
               <td data-label="Status">
-                <span [class]="u.active ? 'pill pill-selesai' : 'pill pill-tertunda'">{{ u.active ? 'Aktif' : 'Nonaktif' }}</span>
+                <span [class]="u.active ? 'badge badge-selesai' : 'badge'">{{ u.active ? 'Aktif' : 'Nonaktif' }}</span>
               </td>
               <td data-label="Aksi">
                 @if (auth.isAdmin() && !isSelf(u)) {
-                  <button type="button" class="btn btn-sm btn-ghost" (click)="toggleActive(u)">
+                  <button type="button" class="btn btn-sm btn-secondary" (click)="toggleActive(u)">
                     {{ u.active ? 'Nonaktifkan' : 'Aktifkan' }}
                   </button>
                 }
@@ -66,11 +85,17 @@
           }
         </tbody>
       </table>
+      </div>
     }
   </section>
 
   <section class="card" aria-labelledby="judul-tambah">
-    <h2 id="judul-tambah">Tambah pengguna</h2>
+    <div class="card-head">
+      <div>
+        <h2 id="judul-tambah">Tambah pengguna</h2>
+        <p class="muted small">Akun baru langsung aktif. Hanya admin yang bisa menambah.</p>
+      </div>
+    </div>
     <form [formGroup]="form" (ngSubmit)="add()" novalidate>
       <div class="field">
         <label for="nama">Nama</label>

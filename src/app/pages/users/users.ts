@@ -4,6 +4,8 @@ import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, Validatio
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { ROLE_LABEL, Role, User } from '../../core/models';
+import { Icon } from '../../shared/icon';
+import { initialsOf } from '../../shared/format';
 
 /** Validator: email belum dipakai pengguna lain (dicek di klien; server tetap mengecek 409). */
 export function uniqueEmail(existing: () => readonly User[]): ValidatorFn {
@@ -15,7 +17,7 @@ export function uniqueEmail(existing: () => readonly User[]): ValidatorFn {
 
 @Component({
   selector: 'app-users',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Icon],
   templateUrl: './users.html',
 })
 export class Users {
@@ -29,6 +31,7 @@ export class Users {
   protected readonly message = signal<{ kind: 'ok' | 'err'; text: string } | null>(null);
   protected readonly roles: Role[] = ['admin', 'operator', 'viewer'];
   protected readonly roleLabel = ROLE_LABEL;
+  protected readonly initials = initialsOf;
   protected readonly activeCount = computed(() => this.users().filter((u) => u.active).length);
 
   protected readonly form = this.fb.group({

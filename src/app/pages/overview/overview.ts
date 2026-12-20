@@ -1,10 +1,13 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { EMPTY, switchMap } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { LiveStreamService } from '../../core/live-stream.service';
-import { Kpi, Point, Shipment } from '../../core/models';
+import { lowStock } from '../../core/mock-db';
+import { Kpi, Point, Shipment, StockItem } from '../../core/models';
+import { Icon } from '../../shared/icon';
 import { LineChart } from '../../shared/line-chart';
+import { Sparkline } from '../../shared/sparkline';
 import { SortDir, queryRows } from '../../shared/table-utils';
 
 const WINDOW = 30;
@@ -15,7 +18,7 @@ const LOWER_IS_BETTER = new Set(['delayed', 'in_process']);
 
 @Component({
   selector: 'app-overview',
-  imports: [LineChart],
+  imports: [LineChart, Sparkline, Icon],
   templateUrl: './overview.html',
 })
 export class Overview {
@@ -34,15 +37,32 @@ export class Overview {
     return t ? new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '-';
   });
 
+  /** ?q=... dari kotak cari di bar atas (withComponentInputBinding). */
+  readonly q = input<string>();
+
+  // Stok minimum
+  private readonly stock = signal<StockItem[] | null>(null);
+  private readonly stockFailed = signal(false);
+  protected readonly low = computed(() => lowStock(this.stock() ?? []));
+  protected readonly stockLimit = 4;
+  protected readonly showAllStock = signal(false);
+  protected readonly shownLow = computed(() => (this.showAllStock() ? this.low() : this.low().slice(0, this.stockLimit)));
+  protected readonly stockState = computed<'loading' | 'error' | 'empty' | 'ready'>(() => {
+    if (this.stockFailed()) return 'error';
+    if (this.stock() === null) return 'loading';
+    return this.low().length ? 'ready' : 'empty';
+  });
+
   // Tabel pengiriman
   protected readonly rows = signal<Shipment[]>([]);
-  protected readonly q = signal('');
+  protected readonly shipState = signal<'loading' | 'error' | 'ready'>('loading');
+  protected readonly query = signal('');
   protected readonly sortKey = signal<keyof Shipment | null>('date');
   protected readonly dir = signal<SortDir>('desc');
   protected readonly page = signal(1);
   protected readonly size = 8;
   protected readonly table = computed(() =>
-    queryRows(this.rows(), { q: this.q(), sortKey: this.sortKey(), dir: this.dir(), page: this.page(), size: this.size }),
+    queryRows(this.rows(), { q: this.query(), sortKey: this.sortKey(), dir: this.dir(), page: this.page(), size: this.size }),
   );
   protected readonly columns: { key: keyof Shipment; label: string; num?: boolean }[] = [
     { key: 'code', label: 'Kode' },
@@ -54,15 +74,16 @@ export class Overview {
   ];
 
   constructor() {
-    this.api.metrics().subscribe({
-      next: (m) => {
-        this.kpis.set(m.kpis);
-        this.points.set(m.series.slice(-WINDOW));
-        this.loaded.set(true);
-      },
-      error: () => this.loadError.set('Gagal memuat metrik.'),
+    this.loadMetrics();
+    this.loadStock();
+    this.loadShipments();
+    effect(() => {
+      const v = this.q();
+      if (v !== undefined) {
+        this.query.set(v);
+        this.page.set(1);
+      }
     });
-    this.api.shipments().subscribe((r) => this.rows.set(r.items));
 
     // Jeda = unsubscribe dari stream (di mode backend: EventSource ditutup).
     toObservable(this.running)
@@ -75,6 +96,42 @@ export class Overview {
         this.received.update((n) => n + 1);
         this.kpis.update((ks) => ks.map((k) => (k.key === 'per_minute' ? { ...k, value: pt.value } : k)));
       });
+  }
+
+  protected loadMetrics(): void {
+    this.loadError.set(null);
+    this.api.metrics().subscribe({
+      next: (m) => {
+        this.kpis.set(m.kpis);
+        this.points.set(m.series.slice(-WINDOW));
+        this.loaded.set(true);
+      },
+      error: () => this.loadError.set('Gagal memuat metrik.'),
+    });
+  }
+
+  protected loadStock(): void {
+    this.stockFailed.set(false);
+    this.stock.set(null);
+    this.api.stock().subscribe({
+      next: (r) => this.stock.set(r.items),
+      error: () => this.stockFailed.set(true),
+    });
+  }
+
+  protected loadShipments(): void {
+    this.shipState.set('loading');
+    this.api.shipments().subscribe({
+      next: (r) => {
+        this.rows.set(r.items);
+        this.shipState.set('ready');
+      },
+      error: () => this.shipState.set('error'),
+    });
+  }
+
+  protected pct(s: StockItem): number {
+    return Math.round((s.onHand / s.min) * 100);
   }
 
   protected togglePause(): void {
@@ -104,7 +161,7 @@ export class Overview {
   }
 
   protected search(value: string): void {
-    this.q.set(value);
+    this.query.set(value);
     this.page.set(1);
   }
 
@@ -129,6 +186,6 @@ export class Overview {
   }
 
   protected statusClass(s: string): string {
-    return 'pill pill-' + s.toLowerCase();
+    return 'badge badge-' + s.toLowerCase();
   }
 }
