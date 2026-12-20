@@ -4,6 +4,7 @@
     <button type="button" class="scrim" aria-label="Tutup menu" (click)="closeNav()"></button>
   }
   <aside class="sidebar" id="sidebar" [class.open]="navOpen()" aria-label="Navigasi aplikasi">
+    <div class="sidebar-inner">
     <div class="sidebar-head">
       <a class="brand" routerLink="/" aria-label="Gudang Contoh, halaman produk"><app-logo /></a>
       <button type="button" class="icon-btn side-close" aria-label="Tutup menu" (click)="closeNav()">
@@ -38,6 +39,7 @@
         <p>Request <code>/api/...</code> dijawab mock interceptor di browser, dengan bentuk respons yang sama seperti contoh Flask di repo.</p>
       </div>
     }
+    </div>
   </aside>
 
   <div class="app-col">
